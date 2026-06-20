@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+
+function read(path) {
+  return readFileSync(join(root, path), 'utf8')
+}
+
+const app = read('src/App.vue')
+const nav = read('src/components/NavBar.vue')
+const home = read('src/views/HomeView.vue')
+const scoreCard = read('src/components/ScoreCard.vue')
+const css = read('src/assets/main.css')
+const profile = read('src/views/ProfileView.vue')
+const testView = read('src/views/TestView.vue')
+const bmiView = read('src/views/BmiView.vue')
+
+assert.match(app, /class="app-shell"/, 'App should wrap navigation and content in an app shell')
+assert.match(nav, /class="side-nav"/, 'Navigation should use a side navigation shell')
+assert.match(nav, /class="nav-section"/, 'Navigation should group links vertically')
+assert.match(nav, /class="nav-toggle"/, 'Navigation should expose a collapse toggle button')
+assert.match(nav, /localStorage/, 'Navigation should persist collapsed state in localStorage')
+assert.match(nav, /emit\('collapse-change'/, 'Navigation should emit collapse state changes to App')
+assert.match(nav, /nav-icon/, 'Navigation links should include compact icon labels')
+assert.match(home, /class="dimension-list"/, 'Home dimensions should render as a vertical list')
+assert.match(home, /class="action-list"/, 'Home quick entries should render as an action list')
+assert.match(home, /STUDENT HEALTH PROFILE/, 'Home hero should include the English green kicker')
+assert.doesNotMatch(home, /Vue 3 \+ Vite 课程实践项目/, 'Home hero course-practice eyebrow should be removed')
+assert.match(scoreCard, /class="[^"]*score-meter[^"]*"/, 'Score cards should render as compact metric rows')
+assert.match(testView, /提交并生成健康画像/, 'Questionnaire submit button should remain visible')
+assert.match(bmiView, /class="[^"]*bmi-submit[^"]*"/, 'BMI submit button should have local spacing control')
+assert.match(profile, /class="tips-entry-card"/, 'Profile page should expose a tips entry card')
+assert.match(profile, /小贴士/, 'Profile page should include the tips modal title')
+assert.match(profile, /tipsShownProfileIds/, 'Profile page should remember profiles whose tips auto-modal was closed')
+assert.match(css, /\.health-card-body/, 'Health dimension cards should group title and description together')
+assert.match(css, /\.health-card\s*{[^}]*align-items:\s*center/s, 'Health dimension card body should be vertically centered')
+assert.match(css, /\.bmi-submit\s*{[^}]*margin-top:\s*14px/s, 'BMI submit button should leave space below the weight input')
+assert.match(css, /\.profile-title/, 'CSS should style the profile header with a right-side tips entry')
+assert.match(css, /\.tips-modal-backdrop/, 'CSS should style the tips modal backdrop')
+assert.match(css, /--ink:/, 'CSS should define the navy ink palette token')
+assert.match(css, /--accent:/, 'CSS should define the orange accent palette token')
+assert.match(css, /\.app-main\s*{[^}]*width:\s*auto/s, 'Desktop main content should fill the space beside the side navigation')
+assert.match(css, /--accent:\s*#159a86;/, 'CSS should use the lake-green accent palette')
+assert.match(css, /--shadow-soft:/, 'CSS should define a soft shadow token for refined panels')
+assert.match(app, /is-nav-collapsed/, 'App should expose collapsed navigation state on the shell')
+assert.match(css, /\.app-shell\.is-nav-collapsed\s+\.side-nav/s, 'CSS should style the collapsed side navigation')
+assert.match(css, /width:\s*76px/, 'Collapsed side navigation should use the compact width')
+assert.match(css, /\.app-shell\.is-nav-collapsed\s+\.app-main/s, 'CSS should expand main content when navigation is collapsed')
+assert.match(css, /\.app-shell\.is-nav-collapsed[\s\S]*\.nav-label/s, 'CSS should hide nav labels when collapsed')
+assert.doesNotMatch(css, /#e8752f|#c95719|#fff0e6/i, 'Orange main palette should be removed from CSS')
+assert.doesNotMatch(profile, /#e8752f|232,\s*117,\s*47/i, 'Radar chart should not use the orange palette')
+assert.doesNotMatch(css, /linear-gradient\(135deg,\s*#13a085,\s*#2b8fd9\)/, 'Old green-blue brand gradient should be removed')
